@@ -54,6 +54,12 @@ Aureo/
 
 ## How to Run
 
+### Option 1: Windows Executable (Pre-release MVP)
+1. Go to the [Releases](https://github.com/fppmartan/aureo/releases) page.
+2. Download the latest `Aureo-v0.1.0-alpha-win-x64.zip` package.
+3. Extract the `.zip` file and run `Aureo.exe` directly on Windows (no Visual Studio or .NET installation required).
+
+### Option 2: Build from Source (Developers)
 1. Clone this repository:
    ```bash
    git clone https://github.com/fppmartan/aureo.git
