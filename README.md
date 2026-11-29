@@ -2,7 +2,7 @@
 
 A modern, translucent personal finance desktop manager built with **WPF (.NET 10)** and **C#**, following the **MVVM (Model-View-ViewModel)** architectural pattern.
 
-> **Status:** In active development (Building incrementally from architecture foundation to UI polish).
+> **Status:** Functional MVP ready (Phases 0–3 completed). In active development toward v1.0.0.
 
 ---
 
@@ -45,7 +45,7 @@ Aureo/
 - [x] **Phase 0:** MVVM folder structure and dynamic theme dictionary (`DarkTheme.xaml`)
 - [x] **Phase 1:** Core domain models and local JSON persistence (`StorageService`)
 - [x] **Phase 2:** Main shell layout, floating pill navigation dock, and dynamic greeting view
-- [ ] **Phase 3:** User profile, multi-bank CRUD, inter-account transfers, and manual backup
+- [x] **Phase 3:** User profile, multi-bank CRUD, inter-account transfers, and manual backup
 - [ ] **Phase 4:** Category carousel selector, animated subcategory bottom sheet, and installment generator
 - [ ] **Phase 5:** General view analytics and monthly evolution charts
 - [ ] **Phase 6:** Smooth `CubicEase` animations, translucent glass refinements, and UI showcase
