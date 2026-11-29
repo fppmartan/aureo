@@ -17,6 +17,27 @@ namespace Aureo.ViewModels
         private string _currentSection = "Home"; // Tracks the active screen/tab.
         private string _greetingMessage = string.Empty; // Backing field for GreetingMessage.
         private string _smartAlertMessage = string.Empty; // Backing field for SmartAlertMessage.
+        private object? _currentViewModel; // Active child ViewModel and top-bar avatar state.
+        private string? _userPhotoPath;
+        private string _userPhotoInitial = "U";
+        private readonly ProfileViewModel _profileViewModel;
+
+        public object? CurrentViewModel
+        {
+            get => _currentViewModel;
+            set => SetProperty(ref _currentViewModel, value);
+        }
+
+        public string? UserPhotoPath
+        {
+            get => _userPhotoPath;
+            set => SetProperty(ref _userPhotoPath, value);
+        }
+        public string UserPhotoInitial
+        {
+            get => _userPhotoInitial;
+            set => SetProperty(ref _userPhotoInitial, value);
+        }
 
         public string CurrentSection
         {
@@ -43,15 +64,27 @@ namespace Aureo.ViewModels
             _storageService = new StorageService(); // Creates the storage service instance. 
             _appData = _storageService.Load(); // Loads saved JSON data (or defaults)
 
-            NavigateCommand = new RelayCommand(param => 
+            ThemeService.ApplyTheme(_appData.Profile.ActiveTheme); // Apply saved theme on startup before rendering views.
+            _profileViewModel = new ProfileViewModel(_appData, _storageService, RefreshUserHeader); // Pass RefreshUserHeader callback so profile edits update the top bar immediately.
+
+            NavigateCommand = new RelayCommand(param =>
             {
                 if (param is string section)
                 {
+                    // Clicking Profile while already on Profile toggles back to Home.
+                    if (section == "Profile" && CurrentSection == "Profile")
+                    {
+                        CurrentSection = "Home";
+                        CurrentViewModel = null;
+                        return;
+                    }
+
                     CurrentSection = section; // Updates the current tab based on the command parameter.
+                    CurrentViewModel = section == "Profile" ? _profileViewModel : null;
                 }
             });
 
-            GreetingMessage = BuildGreeting(); // Computes initial greeting.
+            RefreshUserHeader(); // Computes initial greeting.
             SmartAlertMessage = BuildSmartAlert(); // Computes initial alert/status.
         }
 
@@ -107,6 +140,15 @@ namespace Aureo.ViewModels
                 nextDate = new DateTime(nextMonth.Year, nextMonth.Month, validDay);
             }
             return nextDate; // Returns the next valid renewal date, either this month or next.
+        }
+
+        // Sync greeting, avatar photo, and fallback initial from the current profile.
+        private void RefreshUserHeader()
+        {
+            GreetingMessage = BuildGreeting();
+            UserPhotoPath = _appData.Profile.PhotoPath;
+            UserPhotoInitial = string.IsNullOrWhiteSpace(_appData.Profile.Name) ? "U"
+                : _appData.Profile.Name.Trim()[0].ToString().ToUpper();
         }
 
     }

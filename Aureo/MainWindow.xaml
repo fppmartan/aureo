@@ -3,11 +3,21 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:Aureo.ViewModels"
+        xmlns:views="clr-namespace:Aureo.Views"
         xmlns:local="clr-namespace:Aureo"
         mc:Ignorable="d"
         Title="Aureo" Height="720" Width="1100"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BackgroundBrush}">
+
+    <Window.Resources>
+        <!-- Maps ProfileViewModel automatically to ProfileView inside ContentControl -->
+        <DataTemplate DataType="{x:Type vm:ProfileViewModel}">
+            <views:ProfileView/>
+        </DataTemplate>
+    </Window.Resources>
+    
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -25,26 +35,50 @@
                 BorderThickness="0,0,0,1"
                 Padding="42,14">
 
-            <Button HorizontalAlignment="Left" 
-                    Width="40" 
-                    Height="40"
-                    Background="Transparent" BorderThickness="0" 
-                    Cursor="Hand" Command="{Binding NavigateCommand}"
-                    CommandParameter="Profile">
+            <Button HorizontalAlignment="Left"
+        Padding="0"
+        Background="Transparent" BorderThickness="0"
+        Cursor="Hand" Command="{Binding NavigateCommand}"
+        CommandParameter="Profile">
 
                 <!-- Circular avatar badge -->
-                <Border Width="40"
-                    Height="40"
-                    CornerRadius="20"
-                    Background="{DynamicResource AccentBrush}">
+                <Border Width="40" Height="40" CornerRadius="20">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding UserPhotoPath}" Value="{x:Null}">
+                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
 
-                    <TextBlock Text="U"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource BackgroundBrush}"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"/>
+                    <Grid>
+                        <TextBlock Text="{Binding UserPhotoInitial}"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource BackgroundBrush}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"/>
+
+                        <!-- Circular photo overlay; hidden when no photo path is set so initial shows -->
+                        <Ellipse>
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding UserPhotoPath}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="{Binding UserPhotoPath}" Stretch="UniformToFill"/>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                    </Grid>
                 </Border>
-
             </Button>
         </Border>
         
@@ -99,6 +133,13 @@
                                 <Setter Property="Visibility"
                                         Value="Collapsed"/>
                             </DataTrigger>
+
+                            <!-- Hidden when Profile is active -->
+                            <DataTrigger Binding="{Binding CurrentSection}"
+                                         Value="Profile">
+                                <Setter Property="Visibility"
+                                        Value="Collapsed"/>
+                            </DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </StackPanel.Style>
@@ -125,6 +166,9 @@
                         HorizontalAlignment="Center"/>
 
             </StackPanel>
+
+            <!-- Hosts the active child view via DataTemplate -->
+            <ContentControl Content="{Binding CurrentViewModel}"/>
 
         </Grid>
         
